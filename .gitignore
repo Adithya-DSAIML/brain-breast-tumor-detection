@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+.env
+
+Dataset/
+datasets/
+
+artifacts/*.pth
+artifacts/*.pt
+artifacts/*.ckpt
+
+!artifacts/README.md
