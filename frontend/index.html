@@ -1,0 +1,822 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f7f3">
+
+    <meta
+        name="description"
+        content="Brain and breast tumor image classification research with Grad-CAM visual explanations."
+    >
+
+    <title>ScanInsight — Brain &amp; Breast Tumor Classification</title>
+
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
+</head>
+
+<body>
+
+    <header class="navbar">
+
+        <a href="/" class="brand" aria-label="ScanInsight home">
+
+            <div class="brand-mark">
+                <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                    <rect width="40" height="40" rx="13" fill="#E5F0E9"/>
+                    <path d="M12 20H28M20 12V28" stroke="#176B58" stroke-width="2.4" stroke-linecap="round"/>
+                    <circle cx="20" cy="20" r="9" stroke="#176B58" stroke-width="1.5" opacity=".5"/>
+                </svg>
+            </div>
+
+            <div class="brand-copy">
+                <span class="brand-name">ScanInsight</span>
+                <span class="brand-subtitle">MEDICAL AI RESEARCH</span>
+            </div>
+
+        </a>
+
+
+        <div class="nav-right">
+
+            <span class="model-label">ResNet50</span>
+
+            <div class="model-status" id="backendStatus" aria-live="polite">
+                <span class="status-dot"></span>
+                <span id="statusText">Checking model</span>
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <main class="container">
+
+        <section class="hero">
+
+            <div class="hero-copy">
+
+                <div class="eyebrow">
+                    <span class="eyebrow-line"></span>
+                    MEDICAL IMAGE CLASSIFICATION
+                </div>
+
+                <h1>
+                    Brain &amp; Breast Tumor<br>
+                    <span>Classification, visualized.</span>
+                </h1>
+
+                <p>
+                    Explore ResNet50 predictions and Grad-CAM explanations
+                    for brain and breast images in one place.
+                </p>
+
+                <div class="hero-tags">
+                    <span><span class="tag-dot"></span> ResNet50</span>
+                    <span>Five-class classification</span>
+                    <span>Grad-CAM explanations</span>
+                </div>
+
+            </div>
+
+
+            <div class="hero-decoration" aria-hidden="true">
+
+                <div class="decoration-ring ring-one"></div>
+                <div class="decoration-ring ring-two"></div>
+                <div class="decoration-ring ring-three"></div>
+
+                <div class="decoration-center">
+                    <svg viewBox="0 0 100 100" fill="none">
+                        <path
+                            d="M50 13C29 13 15 28 15 49C15 67 27 83 45 88V69C36 67 30 60 30 50C30 38 38 29 50 29C62 29 70 38 70 50C70 60 64 67 55 69V88C73 83 85 67 85 49C85 28 71 13 50 13Z"
+                            fill="#176B58"
+                            opacity=".9"
+                        />
+                        <path
+                            d="M50 39V61M39 50H61"
+                            stroke="#FFFFFF"
+                            stroke-width="3"
+                            stroke-linecap="round"
+                        />
+                    </svg>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <div class="workflow">
+
+            <div class="workflow-step active" id="stepUpload">
+                <span class="workflow-number">01</span>
+                <span>Select image</span>
+            </div>
+
+            <span class="workflow-connector"></span>
+
+            <div class="workflow-step" id="stepAnalyze">
+                <span class="workflow-number">02</span>
+                <span>Analyze</span>
+            </div>
+
+            <span class="workflow-connector"></span>
+
+            <div class="workflow-step" id="stepExplore">
+                <span class="workflow-number">03</span>
+                <span>Explore explanation</span>
+            </div>
+
+        </div>
+
+
+        <section class="workspace">
+
+            <!-- Upload panel -->
+
+            <section class="panel upload-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <span class="section-kicker">01 / INPUT</span>
+                        <h2>Upload a scan</h2>
+                        <p>Choose an image to begin your analysis.</p>
+                    </div>
+
+                    <div class="heading-icon">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path
+                                d="M12 16V4M7 9L12 4L17 9M5 15V19C5 19.55 5.45 20 6 20H18C18.55 20 19 19.55 19 19V15"
+                                stroke="currentColor"
+                                stroke-width="1.7"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
+                        </svg>
+                    </div>
+
+                </div>
+
+
+                <div class="dropzone" id="dropzone">
+
+                    <input
+                        type="file"
+                        id="fileInput"
+                        class="file-input"
+                        accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                        aria-label="Choose a medical image"
+                    >
+
+                    <div id="uploadPlaceholder" class="upload-placeholder">
+
+                        <div class="upload-illustration">
+                            <svg viewBox="0 0 64 64" fill="none">
+                                <rect
+                                    x="7"
+                                    y="8"
+                                    width="50"
+                                    height="48"
+                                    rx="12"
+                                    stroke="#176B58"
+                                    stroke-width="1.8"
+                                />
+                                <path
+                                    d="M32 41V21M24 29L32 21L40 29"
+                                    stroke="#176B58"
+                                    stroke-width="2.2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                />
+                                <path
+                                    d="M19 45H45"
+                                    stroke="#176B58"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    opacity=".5"
+                                />
+                            </svg>
+                        </div>
+
+                        <h3>Drop your scan here</h3>
+
+                        <p>
+                            Drag and drop an image, or browse your files.
+                        </p>
+
+                        <label
+                            for="fileInput"
+                            class="secondary-button"
+                        >
+                            Browse files
+                            <span aria-hidden="true">→</span>
+                        </label>
+
+                        <div class="upload-formats">
+                            <span>JPG</span>
+                            <span>JPEG</span>
+                            <span>PNG</span>
+                            <span>MAX 15 MB</span>
+                        </div>
+
+                    </div>
+
+
+                    <div id="previewContainer" class="preview-container hidden">
+
+                        <img
+                            id="previewImage"
+                            alt="Selected medical scan preview"
+                        >
+
+                        <div class="preview-overlay">
+                            <span class="preview-check">✓</span>
+                            <span>Image selected</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div id="fileDetails" class="file-details hidden">
+
+                    <div class="file-icon">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <rect
+                                x="4"
+                                y="3"
+                                width="16"
+                                height="18"
+                                rx="3"
+                                stroke="currentColor"
+                                stroke-width="1.6"
+                            />
+                            <path
+                                d="M8 9H16M8 13H16M8 17H13"
+                                stroke="currentColor"
+                                stroke-width="1.6"
+                                stroke-linecap="round"
+                            />
+                        </svg>
+                    </div>
+
+                    <div class="file-info">
+                        <span id="fileName">image.jpg</span>
+                        <span id="fileMetadata">Image details</span>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="removeButton"
+                        class="remove-button"
+                    >
+                        Remove
+                    </button>
+
+                </div>
+
+
+                <div
+                    id="uploadError"
+                    class="inline-error hidden"
+                    role="alert"
+                ></div>
+
+
+                <button
+                    type="button"
+                    id="analyzeButton"
+                    class="primary-button"
+                    disabled
+                >
+                    <span id="analyzeButtonText">Analyze image</span>
+
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path
+                            d="M5 12H19M13 6L19 12L13 18"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+                </button>
+
+
+                <div class="privacy-note">
+
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path
+                            d="M12 3L19 6V11C19 15.5 16 19 12 21C8 19 5 15.5 5 11V6L12 3Z"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linejoin="round"
+                        />
+                        <path
+                            d="M9 12L11 14L15 10"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+
+                    <span>Images are processed by the hosted research model.</span>
+
+                </div>
+
+            </section>
+
+
+            <!-- Results panel -->
+
+            <section class="panel results-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <span class="section-kicker">02 / MODEL OUTPUT</span>
+                        <h2>Analysis results</h2>
+                        <p>Classification and confidence scores.</p>
+                    </div>
+
+                    <div class="result-symbol">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path
+                                d="M12 3V7M12 17V21M3 12H7M17 12H21M5.64 5.64L8.47 8.47M15.53 15.53L18.36 18.36M18.36 5.64L15.53 8.47M8.47 15.53L5.64 18.36"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                            />
+                        </svg>
+                    </div>
+
+                </div>
+
+
+                <div id="emptyResult" class="empty-result">
+
+                    <div class="empty-result-art">
+                        <div class="empty-art-circle"></div>
+
+                        <svg viewBox="0 0 80 80" fill="none">
+                            <rect
+                                x="15"
+                                y="13"
+                                width="50"
+                                height="54"
+                                rx="10"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                            />
+                            <path
+                                d="M26 29H54M26 38H54M26 47H44"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                            />
+                            <circle
+                                cx="53"
+                                cy="55"
+                                r="9"
+                                fill="#DDECE3"
+                                stroke="#176B58"
+                                stroke-width="1.5"
+                            />
+                            <path
+                                d="M53 50V60M48 55H58"
+                                stroke="#176B58"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                            />
+                        </svg>
+                    </div>
+
+                    <h3>Your results will appear here</h3>
+
+                    <p>
+                        Upload a scan and run the model to see
+                        its classification and visual explanation.
+                    </p>
+
+                </div>
+
+
+                <div id="loadingResult" class="loading-result hidden">
+
+                    <div class="loading-orbit">
+                        <span></span>
+                    </div>
+
+                    <h3>Analyzing your image</h3>
+
+                    <p>
+                        Running classification and generating Grad-CAM.
+                    </p>
+
+                    <span class="loading-caption">
+                        This may take a few moments.
+                    </span>
+
+                </div>
+
+
+                <div
+                    id="errorMessage"
+                    class="result-error hidden"
+                    role="alert"
+                ></div>
+
+
+                <div id="predictionResult" class="prediction-result hidden">
+
+                    <div class="prediction-topline">
+
+                        <span>MODEL PREDICTION</span>
+
+                        <span class="completed-badge">
+                            <span></span>
+                            Complete
+                        </span>
+
+                    </div>
+
+
+                    <div class="prediction-main">
+
+                        <div>
+                            <div class="prediction-value" id="predictedClass">
+                                —
+                            </div>
+
+                            <p class="prediction-caption">
+                                Highest scoring class
+                            </p>
+                        </div>
+
+                        <div class="confidence-circle" id="confidenceCircle">
+                            <span id="confidenceValue">—</span>
+                            <small>confidence</small>
+                        </div>
+
+                    </div>
+
+
+                    <div class="confidence-track">
+                        <div id="confidenceBar"></div>
+                    </div>
+
+                    <p class="confidence-note">
+                        Model confidence is not a calibrated probability
+                        or measure of diagnostic certainty.
+                    </p>
+
+
+                    <div class="scores-heading">
+                        <h3>Class score distribution</h3>
+                        <span>5 classes</span>
+                    </div>
+
+                    <div id="classScores" class="class-scores"></div>
+
+
+                    <button
+                        type="button"
+                        id="newAnalysisButton"
+                        class="text-button"
+                    >
+                        Start a new analysis
+                        <span>↗</span>
+                    </button>
+
+                </div>
+
+            </section>
+
+        </section>
+
+
+        <!-- Visualization workspace -->
+
+        <section
+            id="visualizationSection"
+            class="panel visualization-section hidden"
+        >
+
+            <div class="visualization-heading">
+
+                <div>
+                    <span class="section-kicker">03 / VISUAL EXPLANATION</span>
+
+                    <h2>Explore the model's attention</h2>
+
+                    <p>
+                        Inspect the original scan and the image regions
+                        that influenced the selected prediction.
+                    </p>
+                </div>
+
+                <div class="visualization-index">03</div>
+
+            </div>
+
+
+            <div class="viewer-toolbar">
+
+                <div
+                    class="view-tabs"
+                    role="group"
+                    aria-label="Visualization mode"
+                >
+
+                    <button
+                        type="button"
+                        class="view-tab active"
+                        data-view="original"
+                        aria-pressed="true"
+                    >
+                        Original
+                    </button>
+
+                    <button
+                        type="button"
+                        class="view-tab"
+                        data-view="overlay"
+                        aria-pressed="false"
+                    >
+                        Overlay
+                    </button>
+
+                    <button
+                        type="button"
+                        class="view-tab"
+                        data-view="heatmap"
+                        aria-pressed="false"
+                    >
+                        Heatmap
+                    </button>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    id="downloadButton"
+                    class="download-button"
+                    disabled
+                >
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path
+                            d="M12 3V15M7 10L12 15L17 10M5 20H19"
+                            stroke="currentColor"
+                            stroke-width="1.6"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+
+                    <span>Download view</span>
+                </button>
+
+            </div>
+
+
+            <div class="viewer-layout">
+
+                <div class="viewer-main">
+
+                    <div
+                        class="image-stage"
+                        id="imageStage"
+                        aria-label="Medical image visualization"
+                    >
+
+                        <div id="viewerPlaceholder" class="viewer-placeholder">
+                            <span class="placeholder-symbol">◎</span>
+                            <span>Your visualization will appear here</span>
+                        </div>
+
+
+                        <img
+                            id="viewerOriginal"
+                            class="viewer-image hidden"
+                            alt="Original medical scan"
+                        >
+
+                        <img
+                            id="viewerOverlay"
+                            class="viewer-image hidden"
+                            alt="Grad-CAM overlay on the original scan"
+                        >
+
+                        <img
+                            id="viewerHeatmap"
+                            class="viewer-image hidden"
+                            alt="Standalone Grad-CAM heatmap"
+                        >
+
+
+                        <button
+                            type="button"
+                            id="zoomButton"
+                            class="zoom-button hidden"
+                            aria-label="Enlarge current visualization"
+                        >
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path
+                                    d="M9 4H4V9M15 4H20V9M4 15V20H9M20 15V20H15"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                />
+                            </svg>
+
+                            Enlarge
+                        </button>
+
+                    </div>
+
+
+                    <div
+                        id="opacityControl"
+                        class="opacity-control hidden"
+                    >
+
+                        <div class="opacity-label">
+                            <label for="opacitySlider">Overlay intensity</label>
+                            <span id="opacityValue">100%</span>
+                        </div>
+
+                        <input
+                            type="range"
+                            id="opacitySlider"
+                            min="0"
+                            max="100"
+                            value="100"
+                        >
+
+                    </div>
+
+
+                    <div id="heatmapLegend" class="heatmap-legend hidden">
+
+                        <span>Lower influence</span>
+                        <div class="legend-gradient"></div>
+                        <span>Higher influence</span>
+
+                    </div>
+
+                </div>
+
+
+                <aside class="viewer-information">
+
+                    <div class="viewer-info-block">
+
+                        <span class="info-label">CURRENT VIEW</span>
+
+                        <h3 id="currentViewTitle">Original scan</h3>
+
+                        <p id="currentViewDescription">
+                            The image provided to the classification model.
+                        </p>
+
+                    </div>
+
+
+                    <div class="viewer-info-divider"></div>
+
+
+                    <div class="viewer-info-block">
+
+                        <span class="info-label">HOW TO READ THIS</span>
+
+                        <p id="viewerGuidance">
+                            The original image is shown without a heatmap.
+                            It is the reference for the other visualizations.
+                        </p>
+
+                    </div>
+
+
+                    <div class="viewer-info-divider"></div>
+
+
+                    <div class="viewer-info-block">
+
+                        <span class="info-label">IMAGE DETAILS</span>
+
+                        <div class="detail-row">
+                            <span>File</span>
+                            <strong id="viewerFileName">—</strong>
+                        </div>
+
+                        <div class="detail-row">
+                            <span>Dimensions</span>
+                            <strong id="viewerDimensions">—</strong>
+                        </div>
+
+                    </div>
+
+                </aside>
+
+            </div>
+
+
+            <div class="explanation-disclaimer">
+
+                <span class="disclaimer-icon">i</span>
+
+                <p>
+                    <strong>About Grad-CAM:</strong>
+                    The heatmap indicates image regions that influenced
+                    the model's selected class score. It is not a tumor
+                    boundary, segmentation mask, or confirmed localization.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <footer class="footer">
+
+            <div class="footer-brand">
+                <span class="footer-mark">S</span>
+                <span>ScanInsight</span>
+            </div>
+
+            <p>
+                A medical imaging classification research demonstration.
+                Not intended for clinical diagnosis or treatment decisions.
+            </p>
+
+            <span class="footer-version">RESNET50 · GRAD-CAM</span>
+
+        </footer>
+
+    </main>
+
+
+    <!-- Zoom dialog -->
+
+    <dialog id="imageDialog" class="image-dialog">
+
+        <div class="dialog-header">
+
+            <div>
+                <span class="section-kicker">IMAGE INSPECTION</span>
+                <h2 id="dialogTitle">Original scan</h2>
+            </div>
+
+            <button
+                type="button"
+                id="closeImageDialog"
+                class="dialog-close"
+                aria-label="Close image inspection"
+            >
+                &times;
+            </button>
+
+        </div>
+
+
+        <div class="dialog-image-stage">
+
+            <img
+                id="zoomOriginal"
+                class="zoom-image hidden"
+                alt="Enlarged original scan"
+            >
+
+            <img
+                id="zoomOverlay"
+                class="zoom-image hidden"
+                alt="Enlarged Grad-CAM overlay"
+            >
+
+            <img
+                id="zoomHeatmap"
+                class="zoom-image hidden"
+                alt="Enlarged Grad-CAM heatmap"
+            >
+
+        </div>
+
+
+        <div class="dialog-footer">
+            Use Escape or the close button to return.
+        </div>
+
+    </dialog>
+
+</body>
+</html>
