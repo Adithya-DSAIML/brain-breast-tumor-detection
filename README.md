@@ -161,8 +161,8 @@ The checkpoint must match the ResNet50 architecture and classifier head defined 
 ### 1. Clone the repository
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
-cd <REPOSITORY_DIRECTORY>
+git clone https://github.com/Adithya-DSAIML/brain-breast-tumor-detection.git
+cd brain-breast-tumor-detection
 ```
 
 Replace the placeholders with the repository URL and directory name after publishing the repository.
