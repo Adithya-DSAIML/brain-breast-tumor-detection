@@ -41,18 +41,18 @@ The labels represent the classes used by the training dataset. They should be in
 
 ```mermaid
 flowchart TD
-    A[User selects an image] --> B[Browser frontend]
-    B -->|POST /predict| C[FastAPI]
-    C --> D[Decode uploaded image]
-    D --> E[Preprocess image]
-    E --> F[ResNet50 inference]
-    F --> G[Predicted class and class scores]
-    F --> H[Grad-CAM for predicted class]
-    H --> I[Overlay and standalone heatmap]
-    G --> J[JSON response]
+    A["Select image"] --> B["Browser<br/>frontend"]
+    B -->|"POST /predict"| C["FastAPI"]
+    C --> D["Decode<br/>image"]
+    D --> E["Preprocess<br/>image"]
+    E --> F["ResNet50<br/>inference"]
+    F --> G["Predicted class<br/>and scores"]
+    F --> H["Grad-CAM"]
+    H --> I["Overlay and<br/>heatmap"]
+    G --> J["JSON response"]
     I --> J
     J --> B
-    B --> K[Display results and visualizations]
+    B --> K["Display results<br/>in browser"]
 ```
 
 ### Inference pipeline
