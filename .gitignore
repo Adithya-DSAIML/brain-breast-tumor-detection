@@ -19,3 +19,5 @@ artifacts/*.ckpt
 *.pth
 *.pt
 *.ckpt.vscode/
+.vscode/
+archive/
