@@ -18,4 +18,4 @@ artifacts/*.ckpt
 # Model checkpoints
 *.pth
 *.pt
-*.ckpt
+*.ckpt.vscode/
