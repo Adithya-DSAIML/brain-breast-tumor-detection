@@ -14,3 +14,8 @@ artifacts/*.pt
 artifacts/*.ckpt
 
 !artifacts/README.md
+
+# Model checkpoints
+*.pth
+*.pt
+*.ckpt
