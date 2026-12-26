@@ -15,15 +15,13 @@ WORKDIR /app
 
 ENV PATH="/app/.venv/bin:$PATH"
 ENV PYTHONPATH="/app/src"
+ENV PYTHONUNBUFFERED=1
 
 COPY --from=builder /app/.venv /app/.venv
 
 COPY src/ ./src/
-
 COPY configs/ ./configs/
-
 COPY artifacts/resnet50_best.pth ./artifacts/resnet50_best.pth
-
 COPY frontend/ ./frontend/
 
 EXPOSE 8000
