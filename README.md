@@ -165,8 +165,6 @@ git clone https://github.com/Adithya-DSAIML/brain-breast-tumor-detection.git
 cd brain-breast-tumor-detection
 ```
 
-Replace the placeholders with the repository URL and directory name after publishing the repository.
-
 ### 2. Provide the checkpoint
 
 Place the trained model file at:
@@ -294,11 +292,65 @@ uv run pytest tests/test_preprocessing.py -v
 
 The current tests cover the model output shape, checkpoint loading, image decoding, preprocessing, and RGB channel conversion.
 
-## Model evaluation
+## Model experiments and evaluation
 
-This README does not report an accuracy or other performance figure because a verified held-out evaluation result has not been recorded here. Training performance or a single successful prediction should not be presented as evidence of generalization.
+Three architectures were implemented and compared during experimentation. All models predict the same five classes: `No tumor`, `Tumor`, `benign`, `malignant`, and `normal`.
 
-Before making performance claims, evaluate the model on a held-out test set and report the evaluation method, sample counts, class-wise precision and recall, macro and weighted F1-scores, and a confusion matrix. Evaluation should account for the distinct image types and class labels represented in the dataset.
+### Architectures evaluated
+
+| Model | Architecture | Training approach |
+|---|---|---|
+| **Baseline CNN** | Four convolutional blocks with 32, 64, 128, and 256 channels. Each block uses convolution, batch normalization, ReLU, and max pooling, followed by adaptive average pooling and a dropout/linear classifier. | Custom CNN trained from scratch. |
+| **SmallResNet18 CNN** | A lightweight residual network with a 32-channel stem and four residual stages (32, 64, 128, and 256 channels), followed by adaptive average pooling and a dropout/linear classifier. | Custom residual network trained from scratch. |
+| **ResNet50** | `torchvision` ResNet50 initialized with ImageNet-pretrained weights. The earlier backbone layers were frozen; `layer4` and the replacement dropout/linear classification head were trained for the five project classes. | Transfer learning / fine-tuning. Approximately 14.97 million of 23.52 million parameters were trainable. |
+
+### Validation methodology
+
+The dataset's official training partition was split into training and validation subsets using a stratified 80/20 split. The resulting validation set contained **455 images**. The official test partition was kept separate and contained **370 images**.
+
+The models were trained using class-weighted cross-entropy loss and AdamW. A `ReduceLROnPlateau` learning-rate scheduler and early stopping (patience of six epochs, based on validation loss) were used. The checkpoint with the **lowest validation loss** was saved and restored before the final validation classification report was generated.
+
+### Validation-set comparison
+
+The following metrics are from the classification reports produced after restoring each model's selected checkpoint. Values are percentages.
+
+| Model | Accuracy | Macro precision | Macro recall | Macro F1 | Weighted F1 | Balanced accuracy |
+|---|---:|---:|---:|---:|---:|---:|
+| Baseline CNN | 79.34% | 75.21% | 83.72% | 75.83% | 80.57% | 83.72% |
+| SmallResNet18 CNN | 90.77% | 85.77% | 91.52% | 86.95% | 91.38% | 91.52% |
+| **ResNet50** | **94.51%** | **90.26%** | **92.52%** | **91.29%** | **94.60%** | **92.52%** |
+
+ResNet50 achieved the strongest overall validation results and was selected for the inference application. The custom SmallResNet18 CNN was a substantial improvement over the baseline CNN while remaining a smaller, custom architecture.
+
+**Checkpoint-selection note:** The comparison above reports metrics for the checkpoint selected by minimum validation loss, not the highest validation accuracy observed at any individual epoch. ResNet50 reached 96.70% validation accuracy in its epoch-by-epoch training log, but the checkpoint selected by the training procedure was the one with the lowest validation loss. Its post-restoration validation classification report—the result shown in the table—records 94.51% accuracy.
+
+### ResNet50 performance on the held-out test set
+
+The selected ResNet50 checkpoint was evaluated once on the separate official test partition, containing **370 images**.
+
+| Metric | Test result |
+|---|---:|
+| Accuracy | **91.62%** |
+| Macro precision | 90.00% |
+| Macro recall | 90.00% |
+| Macro F1-score | **89.42%** |
+| Weighted precision | 93.00% |
+| Weighted recall | 92.00% |
+| Weighted F1-score | 92.00% |
+
+#### Class-wise test results
+
+| Class | Precision | Recall | F1-score | Support |
+|---|---:|---:|---:|---:|
+| No tumor | 100.00% | 96.00% | 98.00% | 100 |
+| Tumor | 96.00% | 100.00% | 98.00% | 100 |
+| benign | 98.00% | 76.00% | 86.00% | 80 |
+| malignant | 74.00% | 95.00% | 83.00% | 60 |
+| normal | 81.00% | 83.00% | 82.00% | 30 |
+
+The test accuracy is 91.62% (shown as 92% when rounded in the classification report), and the macro F1-score is 89.42%. The class-wise results show that performance is not uniform across classes: for example, recall is lower for `benign` (76.00%), while precision is lower for `malignant` (74.00%). These results should therefore be read together with the per-class support and metrics, rather than relying on accuracy alone.
+
+The notebook reports a held-out test evaluation for ResNet50 only. Test-set metrics for the Baseline CNN and SmallResNet18 CNN are not reported, so they are not included in this comparison.
 
 ## Limitations
 
